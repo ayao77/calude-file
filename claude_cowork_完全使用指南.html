@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Cowork 完全使用指南</title>
+<style>
+  :root {
+    --bg: #faf8f5;
+    --bg-card: #ffffff;
+    --text: #2b2b2b;
+    --text-soft: #555;
+    --accent: #C96442;
+    --accent-soft: #f4ddd1;
+    --border: #e8e3dc;
+    --code-bg: #f5f2ed;
+    --shadow: 0 2px 14px rgba(0,0,0,0.05);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    font-size: 16px;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+  aside {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 32px 20px;
+    border-right: 1px solid var(--border);
+    background: var(--bg);
+  }
+  aside h3 {
+    font-size: 13px;
+    text-transform: uppercase;
+    color: var(--accent);
+    letter-spacing: 1px;
+    margin: 24px 0 8px;
+  }
+  aside ul { list-style: none; padding: 0; margin: 0; }
+  aside li a {
+    display: block;
+    padding: 6px 10px;
+    color: var(--text-soft);
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+  aside li a:hover { background: var(--accent-soft); color: var(--accent); }
+  main {
+    padding: 56px 64px;
+    max-width: 920px;
+  }
+  header.hero {
+    margin-bottom: 48px;
+    padding-bottom: 28px;
+    border-bottom: 2px solid var(--accent);
+  }
+  header.hero .tag {
+    display: inline-block;
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+  h1 { font-size: 36px; margin: 8px 0 8px; letter-spacing: -0.5px; }
+  h2 {
+    font-size: 26px;
+    margin: 56px 0 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  h3 { font-size: 19px; margin: 28px 0 10px; color: var(--accent); }
+  h4 { font-size: 16px; margin: 20px 0 6px; }
+  p { margin: 10px 0; color: var(--text); }
+  code {
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13.5px;
+    color: #8b4332;
+  }
+  pre {
+    background: #2b2b2b;
+    color: #f0e6d8;
+    padding: 16px 20px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px 26px;
+    margin: 18px 0;
+    box-shadow: var(--shadow);
+  }
+  .tool {
+    border-left: 4px solid var(--accent);
+    padding: 14px 20px;
+    margin: 18px 0;
+    background: var(--bg-card);
+    border-radius: 0 8px 8px 0;
+  }
+  .tool .name {
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 17px;
+  }
+  .scenario {
+    background: linear-gradient(135deg, #fff9f3, #fef0e6);
+    border-radius: 10px;
+    padding: 18px 24px;
+    margin: 16px 0;
+    border: 1px solid var(--accent-soft);
+  }
+  .scenario .label {
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .step {
+    counter-increment: step;
+    position: relative;
+    padding-left: 44px;
+    margin: 14px 0;
+  }
+  .step::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    text-align: center;
+    line-height: 30px;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .steps { counter-reset: step; margin: 12px 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14.5px;
+  }
+  th, td {
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .tip {
+    background: #fef8ee;
+    border-left: 4px solid #d4a047;
+    padding: 12px 18px;
+    margin: 14px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 14.5px;
+  }
+  .warn {
+    background: #fdeeec;
+    border-left: 4px solid #d05545;
+    padding: 12px 18px;
+    margin: 14px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 14.5px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+    main { padding: 32px 22px; }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+  ul.clean { padding-left: 20px; }
+  ul.clean li { margin: 6px 0; }
+  .kbd {
+    display: inline-block;
+    padding: 2px 8px;
+    background: #fff;
+    border: 1px solid #ccc;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 12px;
+  }
+  footer {
+    margin-top: 80px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    color: var(--text-soft);
+    font-size: 14px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div style="font-weight:700;font-size:18px;color:var(--accent);">Claude Cowork 指南</div>
+    <div style="font-size:12px;color:var(--text-soft);margin-top:4px;">完全使用讲解</div>
+
+    <h3>开始</h3>
+    <ul>
+      <li><a href="#intro">什么是 Cowork</a></li>
+      <li><a href="#quickstart">快速上手</a></li>
+      <li><a href="#filesystem">文件系统</a></li>
+    </ul>
+
+    <h3>核心工具</h3>
+    <ul>
+      <li><a href="#file-tools">文件工具</a></li>
+      <li><a href="#bash">Bash 命令行</a></li>
+      <li><a href="#web">网络工具</a></li>
+      <li><a href="#task">任务管理</a></li>
+      <li><a href="#ask">提问工具</a></li>
+    </ul>
+
+    <h3>能力扩展</h3>
+    <ul>
+      <li><a href="#skills">Skills 技能</a></li>
+      <li><a href="#mcp">MCP 连接器</a></li>
+      <li><a href="#plugins">插件</a></li>
+      <li><a href="#chrome">Chrome 浏览</a></li>
+      <li><a href="#schedule">定时任务</a></li>
+      <li><a href="#memory">记忆系统</a></li>
+    </ul>
+
+    <h3>实战</h3>
+    <ul>
+      <li><a href="#scenarios">10 个实用场景</a></li>
+      <li><a href="#prompting">提示词技巧</a></li>
+      <li><a href="#troubleshoot">常见问题</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <header class="hero">
+      <span class="tag">Research Preview</span>
+      <h1>Claude Cowork 完全使用指南</h1>
+      <p style="color:var(--text-soft);font-size:17px;">把 Claude 变成你电脑上的智能协作伙伴 —— 从文件读写到自动化工作流的全方位讲解。</p>
+    </header>
+
+    <!-- ========== Intro ========== -->
+    <section id="intro">
+      <h2>一、什么是 Cowork 模式</h2>
+      <p>Cowork 是 Claude 桌面应用的一种工作模式,目前处于研究预览阶段。它的定位不是聊天机器人,而是 <strong>"坐在你电脑边的助手"</strong>:可以读写本地文件、在沙盒里运行命令、调用工具完成多步任务。</p>
+      <div class="grid-2">
+        <div class="card">
+          <h4 style="margin-top:0;">普通聊天 Claude</h4>
+          <p style="margin:0;font-size:14.5px;color:var(--text-soft);">回答问题、生成文本,但不能动你的文件,也不能执行命令。</p>
+        </div>
+        <div class="card" style="border-color:var(--accent);">
+          <h4 style="margin-top:0;color:var(--accent);">Cowork Claude</h4>
+          <p style="margin:0;font-size:14.5px;">能读写文件、跑代码、调浏览器、连第三方服务、定时执行 —— 真正动手干活。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== Quickstart ========== -->
+    <section id="quickstart">
+      <h2>二、快速上手:三步走</h2>
+      <div class="steps">
+        <div class="step"><strong>选一个文件夹。</strong>点击对话框旁的文件夹图标,把你要工作的目录交给 Claude。从这一刻起,Claude 可以读写这个文件夹。</div>
+        <div class="step"><strong>告诉 Claude 你想做什么。</strong>用自然语言描述目标即可,比如:"把这个 Excel 里所有空行删掉" 或 "给我做个十页的产品介绍 PPT"。</div>
+        <div class="step"><strong>等 Claude 给你链接。</strong>完成后,Claude 会给出一个 <code>computer://</code> 链接,点开就是结果文件,可以直接保存到你电脑任何位置。</div>
+      </div>
+      <div class="tip"><strong>提示:</strong>如果没有选文件夹,Claude 会用一个临时输出区,你依然能下载文件,只是无法直接修改你电脑上已有的文件。</div>
+    </section>
+
+    <!-- ========== Filesystem ========== -->
+    <section id="filesystem">
+      <h2>三、理解 Cowork 的文件系统</h2>
+      <p>Claude 看到的并不是你的整个硬盘,而是两个关键区域:</p>
+      <table>
+        <tr><th>区域</th><th>用途</th><th>用户能否看到</th></tr>
+        <tr><td>工作目录 (临时)</td><td>Claude 自己的草稿纸,放中间产物</td><td>看不到</td></tr>
+        <tr><td>workspace / outputs</td><td>最终交付物存放点,你能直接看到</td><td>能看到</td></tr>
+        <tr><td>你选中的文件夹 (mounted)</td><td>选了文件夹后,这里就是你电脑上那个文件夹</td><td>就是你自己的文件夹</td></tr>
+      </table>
+      <div class="warn"><strong>重要:</strong>Claude 不会偷偷读你整个电脑。它只能动你明确授权的那个文件夹,以及它自己的临时工作区。</div>
+    </section>
+
+    <!-- ========== File Tools ========== -->
+    <section id="file-tools">
+      <h2>四、核心工具详解</h2>
+      <h3>4.1 文件三件套</h3>
+
+      <div class="tool">
+        <div class="name">Read 工具</div>
+        <p>读取任意文件内容,支持文本、PDF、图片、Jupyter 笔记本。大文件可以指定行号范围,只读你关心的部分。</p>
+        <p><strong>实用场景:</strong>"读一下这个 PDF 合同,把第 5 条提取出来" / "看看这份 Excel 的表头是什么"。</p>
+      </div>
+
+      <div class="tool">
+        <div class="name">Write 工具</div>
+        <p>创建新文件或完整覆盖现有文件。适合从零生成内容。</p>
+        <p><strong>实用场景:</strong>"写一个 Python 脚本帮我批量重命名照片" / "生成一份周报模板"。</p>
+      </div>
+
+      <div class="tool">
+        <div class="name">Edit 工具</div>
+        <p>对已有文件做精确替换,只改动差异部分,不重写整个文件。比 Write 更安全、更省 token。</p>
+        <p><strong>实用场景:</strong>"把这份合同里所有 '甲方' 改成 '乙方'" / "修改这段代码里的 bug,但别动其他逻辑"。</p>
+      </div>
+
+      <h3>4.2 Glob 与 Grep</h3>
+      <div class="tool">
+        <div class="name">Glob</div>
+        <p>按文件名模式查找文件,例如 <code>**/*.pdf</code> 表示所有 PDF。</p>
+      </div>
+      <div class="tool">
+        <div class="name">Grep</div>
+        <p>在文件里搜内容,支持正则。比如 <code>"TODO|FIXME"</code> 一次找出所有待办标记。</p>
+        <p><strong>实用场景:</strong>"找出代码库里所有 console.log" / "我有一堆会议纪要,搜出提到 '预算' 的所有段落"。</p>
+      </div>
+    </section>
+
+    <!-- ========== Bash ========== -->
+    <section id="bash">
+      <h2>五、Bash 沙盒</h2>
+      <p>Claude 内置一个 Ubuntu 22 沙盒 Linux 环境,预装了 Python、Node、常见 CLI 工具,可以装包、跑脚本、做数据分析。</p>
+      <pre><code># 例子:Claude 可能跑这种命令
+pip install pandas --break-system-packages
+python analyze.py data.csv > report.txt</code></pre>
+      <div class="grid-2">
+        <div class="card">
+          <h4 style="margin-top:0;">✅ 适合做的事</h4>
+          <ul class="clean">
+            <li>处理 CSV / JSON 数据</li>
+            <li>批量重命名、压缩、转码</li>
+            <li>运行 Python / Node 脚本</li>
+            <li>用 ffmpeg、imagemagick 等工具</li>
+            <li>跑测试、跑构建</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4 style="margin-top:0;">⚠️ 注意事项</h4>
+          <ul class="clean">
+            <li>沙盒和你电脑是隔离的</li>
+            <li>每次会话状态会清空</li>
+            <li>最终结果要复制到 outputs 才能看到</li>
+            <li>耗时长的命令可放后台跑</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== Web ========== -->
+    <section id="web">
+      <h2>六、网络工具</h2>
+      <div class="tool">
+        <div class="name">WebSearch</div>
+        <p>联网搜索最新信息。当你问的内容超出 Claude 知识截止日 (2025 年 5 月) 或涉及实时数据时,会自动调用。</p>
+        <p><strong>实用场景:</strong>"今天纳指收盘多少?" / "搜一下最近关于电池技术的新闻"。</p>
+      </div>
+      <div class="tool">
+        <div class="name">WebFetch</div>
+        <p>抓取指定网页的内容,适合让 Claude 阅读你给的链接。</p>
+        <p><strong>实用场景:</strong>"读一下这个 GitHub README,总结一下用法" / "把这篇博客翻译成中文"。</p>
+      </div>
+      <div class="warn"><strong>限制:</strong>如果 WebFetch 拒绝抓某个域名,Claude 不会再用 curl 或 Python 绕过 —— 这是合规限制。</div>
+    </section>
+
+    <!-- ========== Task ========== -->
+    <section id="task">
+      <h2>七、任务管理 (TodoWrite)</h2>
+      <p>对于多步任务,Claude 会先列一个待办清单,边做边更新。这个清单会在界面里以小卡片形式渲染。</p>
+      <div class="card" style="background:#fafafa;">
+        <div style="font-weight:600;margin-bottom:8px;">📋 示例任务列表</div>
+        <ul class="clean" style="font-size:14.5px;">
+          <li>☑ 读取 sales.xlsx 表头</li>
+          <li>☑ 按月份聚合销售数据</li>
+          <li>▶ 生成柱状图 (进行中)</li>
+          <li>☐ 写入 report.docx</li>
+          <li>☐ 核对数据准确性</li>
+        </ul>
+      </div>
+      <p><strong>好处:</strong>你能清楚地看到 Claude 在干什么、进度到哪、还剩什么。任务越复杂,这个清单越有用。</p>
+    </section>
+
+    <!-- ========== Ask ========== -->
+    <section id="ask">
+      <h2>八、AskUserQuestion (问你问题)</h2>
+      <p>很多请求其实是模糊的:"做个 PPT" —— 多少页?给谁看?什么风格?Cowork 模式下 Claude 会用选择题形式问你,而不是直接开干、然后做错方向。</p>
+      <div class="scenario">
+        <div class="label">典型例子</div>
+        <p style="margin:6px 0;"><strong>你说:</strong>"帮我整理一下 Downloads 文件夹。"</p>
+        <p style="margin:6px 0;"><strong>Claude 会问:</strong></p>
+        <ul class="clean" style="margin:4px 0;">
+          <li>分类标准:按文件类型 / 按时间 / 按项目?</li>
+          <li>旧文件:删除 / 移到归档 / 保留原位?</li>
+          <li>是否要先生成清单让你确认?</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ========== Skills ========== -->
+    <section id="skills">
+      <h2>九、Skills 技能系统</h2>
+      <p>Skill 是 Anthropic (或你自己) 沉淀下来的"做某类任务的最佳实践包"。当你的任务涉及到对应格式时,Claude 会自动加载相应 Skill,让产出更专业。</p>
+      <table>
+        <tr><th>Skill</th><th>触发场景</th><th>能做什么</th></tr>
+        <tr><td><code>docx</code></td><td>Word 文档</td><td>生成带目录、页眉页脚、表格的专业文档</td></tr>
+        <tr><td><code>xlsx</code></td><td>Excel / CSV</td><td>公式、图表、数据透视、条件格式</td></tr>
+        <tr><td><code>pptx</code></td><td>演示文稿</td><td>专业幻灯片排版、母版、备注</td></tr>
+        <tr><td><code>pdf</code></td><td>PDF 文件</td><td>提取文本、合并拆分、填表、水印</td></tr>
+        <tr><td><code>schedule</code></td><td>定时任务</td><td>把任务变成可定时执行的工作流</td></tr>
+        <tr><td><code>skill-creator</code></td><td>造技能</td><td>让 Claude 学会你的私人工作流</td></tr>
+        <tr><td><code>setup-cowork</code></td><td>新手引导</td><td>带你装插件、连工具、试用</td></tr>
+        <tr><td><code>consolidate-memory</code></td><td>记忆整理</td><td>合并去重、清理过期信息</td></tr>
+      </table>
+      <div class="tip"><strong>玩法:</strong>不需要手动调用,直接说 "帮我做个销售季度报告 PPT",Claude 就会自动用 <code>pptx</code> skill。</div>
+    </section>
+
+    <!-- ========== MCP ========== -->
+    <section id="mcp">
+      <h2>十、MCP 连接器</h2>
+      <p>MCP (Model Context Protocol) 是 Claude 连接外部服务的桥梁。装上对应连接器之后,Claude 就能直接读你的 Slack、查你的 Asana、写你的 Notion。</p>
+      <h3>常见连接器</h3>
+      <div class="grid-2">
+        <div class="card">
+          <h4 style="margin-top:0;">📂 文件 / 文档</h4>
+          <ul class="clean" style="font-size:14.5px;">
+            <li>Google Drive、Box、Dropbox</li>
+            <li>Notion、Confluence</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4 style="margin-top:0;">💬 沟通</h4>
+          <ul class="clean" style="font-size:14.5px;">
+            <li>Slack、Microsoft Teams</li>
+            <li>Gmail、Outlook</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4 style="margin-top:0;">📊 项目管理</h4>
+          <ul class="clean" style="font-size:14.5px;">
+            <li>Asana、Jira、Linear</li>
+            <li>GitHub、GitLab</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4 style="margin-top:0;">🔍 其他</h4>
+          <ul class="clean" style="font-size:14.5px;">
+            <li>PagerDuty、Salesforce</li>
+            <li>各种数据库连接器</li>
+          </ul>
+        </div>
+      </div>
+      <p>如果你说 "看看我这周 Slack 里有哪些重要消息",Claude 没装 Slack 连接器时会自动搜索 MCP 注册表,并建议你安装。</p>
+    </section>
+
+    <!-- ========== Plugins ========== -->
+    <section id="plugins">
+      <h2>十一、Plugins 插件</h2>
+      <p>Plugin 是把 MCP 连接器、Skills、工具打包到一起的"功能包"。一次安装,获得一整套工作流。例如:</p>
+      <ul class="clean">
+        <li><strong>开发者包</strong> —— GitHub + 代码 review skill + 测试运行工具</li>
+        <li><strong>市场营销包</strong> —— Notion + Canva 风格 PPT skill + 社媒发布工具</li>
+        <li><strong>产品经理包</strong> —— Linear + 用户访谈分析 skill + 路线图模板</li>
+      </ul>
+      <p>插件可以聚合在"插件市场"里,可以自己造给团队用。</p>
+    </section>
+
+    <!-- ========== Chrome ========== -->
+    <section id="chrome">
+      <h2>十二、Claude in Chrome (浏览器代理)</h2>
+      <p>这是 Claude 的浏览器扩展,让 Claude 像真人一样操作浏览器:点按钮、填表单、读页面、截图、跨标签操作。</p>
+      <h3>核心动作</h3>
+      <table>
+        <tr><th>工具</th><th>能做什么</th></tr>
+        <tr><td>navigate</td><td>跳到指定网址</td></tr>
+        <tr><td>read_page / get_page_text</td><td>读取当前页内容</td></tr>
+        <tr><td>form_input</td><td>填表单</td></tr>
+        <tr><td>file_upload</td><td>上传文件</td></tr>
+        <tr><td>tabs_create / tabs_close</td><td>开关标签页</td></tr>
+        <tr><td>javascript_tool</td><td>在页面里跑 JS</td></tr>
+        <tr><td>read_network_requests</td><td>看接口请求 (调试很有用)</td></tr>
+      </table>
+      <div class="scenario">
+        <div class="label">实用场景</div>
+        <ul class="clean" style="margin:6px 0;">
+          <li>"帮我把表格里的 50 个客户名一个个去 LinkedIn 搜,记录他们的公司"</li>
+          <li>"登录我的后台,把所有过期的优惠券下架"</li>
+          <li>"对比这 5 家电商对同款商品的价格"</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ========== Schedule ========== -->
+    <section id="schedule">
+      <h2>十三、定时任务</h2>
+      <p>用 <code>schedule</code> skill 可以把任意工作流变成定时执行。Claude 在后台按你设定的时间或周期自动跑。</p>
+      <div class="scenario">
+        <div class="label">示例</div>
+        <ul class="clean" style="margin:6px 0;">
+          <li>每周一上午 9 点 —— 汇总上周 Slack #product 频道,做成周报</li>
+          <li>每天 18:00 —— 抓取竞品价格,异常时邮件提醒</li>
+          <li>每月 1 号 —— 整理上月的发票 PDF,生成 Excel 报销表</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ========== Memory ========== -->
+    <section id="memory">
+      <h2>十四、记忆系统</h2>
+      <p>Claude 可以在会话之间记住你的偏好、项目背景、关键人物。比如它会记得 "你在做一个叫 X 的项目,合作伙伴是 Y"。</p>
+      <p>但久而久之,记忆会变臃肿、过时。用 <code>consolidate-memory</code> skill 可以让 Claude 自己做一次反思整理:合并重复、修正过期、清理无用索引。</p>
+      <div class="tip"><strong>建议:</strong>每隔几周做一次 memory consolidation,记忆系统会更准。</div>
+    </section>
+
+    <!-- ========== Scenarios ========== -->
+    <section id="scenarios">
+      <h2>十五、十个实用场景全流程</h2>
+
+      <div class="scenario">
+        <div class="label">场景 1:把 200 张发票整理成报销表</div>
+        <p>给 Claude 一个装满 PDF 发票的文件夹 → Claude 用 <code>pdf</code> skill 提取金额、税号、日期 → 用 <code>xlsx</code> skill 写入 Excel → 用 Bash 算总和 → 给你链接。</p>
+      </div>
+
+      <div class="scenario">
+        <div class="label">场景 2:做一份带数据图表的季度汇报 PPT</div>
+        <p>说出主题 → Claude 问你受众、风格、页数 → 自动用 <code>pptx</code> skill + matplotlib 生成图 → 输出 .pptx。</p>
+      </div>
+
+      <div class="scenario">
+        <div class="label">场景 3:批量重命名 + 整理照片</div>
+        <p>"把这个文件夹里所有照片按拍摄日期重命名,然后按年月分子文件夹。" → Bash + exiftool + Python 一气呵成。</p>
+      </div>
+
+      <div class="scenario">
+        <div class="label">场景 4:Slack 周报自动化</div>
+        <p>装 Slack MCP → "把上周 #engineering 频道里被 @ 的所有重要决策摘出来,做成 markdown。" → 配合 <code>schedule</code> 变成每周自动跑。</p>
+      </div>
+
+      <div class="scenario">
+        <div class="label">场景 5:阅读长 PDF 论文 + 做读书笔记</div>
+        <p>丢 100 页论文给 Claude → 用 <code>pdf</code> skill 分章节读取 → 输出结构化笔记 .docx,自动添加目录和重点高亮。</p>
+      </div>
+
+      <div class="scenario">
+        <div class="label">场景 6:监控竞品价格</div>
+        <p>用 Claude in Chrome → 每天定时打开 5 个电商页面 → 记录价格 → 写入 Excel → 价格波动超 10% 时邮件提醒你。</p>
+      </div>
+
+      <div class="scenario">
+        <div class="label">场景 7:把一堆访谈录音文字稿做主题归纳</div>
+        <p>把 .txt 稿丢进文件夹 → "请按主题归类,每个主题给 3 个最有代表性的引述,做成 Word。" → 用 <code>docx</code> skill 输出。</p>
+      </div>
+
+      <div class="scenario">
+        <div class="label">场景 8:学习一门新工具</div>
+        <p>"帮我系统讲一下 SQL 窗口函数,生成 HTML 学习页面" → Claude 直接写一个带例子和可点击导航的 HTML,正是你现在看到的这种。</p>
+      </div>
+
+      <div class="scenario">
+        <div class="label">场景 9:翻译 + 排版一份英文合同</div>
+        <p>读取原合同 → 用 <code>docx</code> skill 保留格式翻译 → 输出双语对照版 .docx,左中右英。</p>
+      </div>
+
+      <div class="scenario">
+        <div class="label">场景 10:把混乱的 Downloads 文件夹分类</div>
+        <p>授权访问 Downloads → Claude 扫描 → 用 AskUserQuestion 确认分类规则 → Bash 批量移动 → 给你一份"操作日志"。</p>
+      </div>
+    </section>
+
+    <!-- ========== Prompting ========== -->
+    <section id="prompting">
+      <h2>十六、写好提示词的 5 个小技巧</h2>
+      <ol>
+        <li><strong>说清楚目标和受众。</strong>"做个 PPT" → "给投资人讲产品 demo 的 8 页 PPT,风格简洁专业"。</li>
+        <li><strong>提供例子。</strong>给一个你喜欢的样式参考,比直接描述好十倍。</li>
+        <li><strong>鼓励分步思考。</strong>"先告诉我你的计划,我确认后再开始动手"。</li>
+        <li><strong>指定输出格式。</strong>是要 .docx 还是 .pdf?要不要带封面?要不要表格?提前说。</li>
+        <li><strong>大任务拆小。</strong>不要一句话扔 10 个需求,分几轮反而更稳。</li>
+      </ol>
+      <p>更详细的提示工程文档:<a href="https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview" target="_blank" style="color:var(--accent);">docs.claude.com</a></p>
+    </section>
+
+    <!-- ========== Troubleshoot ========== -->
+    <section id="troubleshoot">
+      <h2>十七、常见问题</h2>
+      <h4>Q:Claude 说看不到我的文件?</h4>
+      <p>A:你可能没"挂载"文件夹。点对话框旁的文件夹图标授权一下。</p>
+
+      <h4>Q:为什么有时它问我一堆问题才动手?</h4>
+      <p>A:它在用 AskUserQuestion 工具确保方向对。模糊任务里这一步能省你后面大量返工。</p>
+
+      <h4>Q:文件做出来了但我电脑上找不到?</h4>
+      <p>A:点 Claude 给的 <code>computer://</code> 链接,可以另存到任意位置。或者先选好一个目录,Claude 会直接写到那里。</p>
+
+      <h4>Q:连接器装了但 Claude 还是不会用?</h4>
+      <p>A:可能需要授权登录,看 Claude 给的提示。Team / Enterprise 用户的网络访问权限受管理员控制。</p>
+
+      <h4>Q:运行命令时它要"危险沙盒覆盖",该不该同意?</h4>
+      <p>A:只对你信任的命令同意。沙盒本身是隔离的,但覆盖后会有更大权限,默认安全做法是保留沙盒。</p>
+
+      <h4>Q:模型有哪些可选?</h4>
+      <p>A:当前最新是 Claude Opus 4.6 (深度复杂任务)、Sonnet 4.6 (主力日用)、Haiku 4.5 (轻量快速)。</p>
+    </section>
+
+    <footer>
+      <p>本指南由 Claude 自己生成,基于 Cowork 模式当前能力。Anthropic 在持续更新,有些细节可能已经变化。<br>反馈可以点对话里任何回复下方的 👎 按钮告诉 Anthropic。</p>
+      <p style="margin-top:18px;font-size:13px;color:#aaa;">© Claude Cowork User Guide · 生成于 2026 年</p>
+    </footer>
+  </main>
+</div>
+</body>
+</html>
